@@ -1,6 +1,6 @@
 import { createClient } from '@supabase/supabase-js';
 
-const KEEP = Number(process.env.RETENTION_MINUTES || 360);
+const KEEP = Number(process.env.RETENTION_MINUTES || 120);
 const CODE = /^[A-Z0-9_-]{2,20}$/;
 const ID = /^\d+_[A-Za-z0-9_-]+$/;
 const must = ({ data, error }) => { if (error) throw error; return data; };
