@@ -23,7 +23,7 @@ main{background:var(--card);border-radius:18px;padding:18px 22px;min-height:calc
 .file{background:var(--soft);border-radius:12px;padding:10px}
 .file b{display:block;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:8px}
 .file img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:8px;background:var(--card)}
-.file button{width:100%;margin-top:8px;color:var(--blue)}
+.file button{width:100%;margin-top:8px;color:var(--blue)}.file .del{color:#c62828}
 dialog{border:0;border-radius:18px;padding:22px;width:min(380px,92vw);box-shadow:0 10px 40px #0004}dialog input{width:100%;margin-bottom:10px}
 .main{background:var(--blue);border-color:var(--blue);color:#fff}.main:hover{background:#1253b5}
 @media(max-width:700px){.top,.shell{grid-template-columns:1fr}main{min-height:60vh;padding:14px}nav{flex-direction:row}#back{width:auto}#grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}}
@@ -59,7 +59,10 @@ function draw(){
     const c=el('div','file'),img=el('img'),b=el('button','','Tải xuống');img.src=f.thumb||'';img.alt=f.name;c.title=f.name;
     b.onclick=async()=>{const password=prompt('Nhập mã nhân viên để tải xuống');if(!password)return;
       try{location.href=(await api({op:'download',code:current,id:f.id,password})).url}catch(e){alert(e.message)}};
-    c.append(el('b','',f.name),img,el('small','',new Date(f.time).toLocaleString('vi-VN')),b);return c}))}
+    const x=el('button','del','Xóa');
+    x.onclick=async()=>{const password=prompt(`Xóa “${f.name}”? File sẽ mất hẳn. Nhập mã nhân viên để xóa:`);if(!password)return;
+      try{await api({op:'delete',code:current,id:f.id,password});await open_(current)}catch(e){alert(e.message)}};
+    c.append(el('b','',f.name),img,el('small','',new Date(f.time).toLocaleString('vi-VN')),b,x);return c}))}
 function thumbnail(file){return new Promise(done=>{
   const video=file.type.startsWith('video'),m=document.createElement(video?'video':'img'),url=URL.createObjectURL(file);
   const c=document.createElement('canvas');c.width=320;c.height=240;const x=c.getContext('2d');
