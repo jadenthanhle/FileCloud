@@ -49,7 +49,7 @@ dialog{width:min(480px,94vw)}
 <p class="req" id="warn" role="alert">⚠ Bắt buộc nhập mã nhân viên. Mã này dùng để tải xuống và xóa file.</p>
 <button class="main">Tải lên</button> <button type="button" onclick="dlg.close()">Đóng</button></form></dialog>
 <dialog id="ask"><form id="af" novalidate><h3 id="at"></h3><p id="an"></p>
-<div id="ac"><label for="pw">Mã nhân viên <b class="req">*</b></label><input id="pw" type="password" autocomplete="off" placeholder="Nhập mã nhân viên"></div>
+<div id="ac"><label for="pw">Mã nhân viên <b class="req">*</b></label><input id="pw" type="text" autocomplete="off" placeholder="Nhập mã nhân viên"></div>
 <p class="req" id="ae" role="alert"></p><button class="main" id="ok"></button> <button type="button" id="no">Đóng</button></form></dialog>
 <script>
 const $=id=>document.getElementById(id);let current='',files=[];
