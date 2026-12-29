@@ -43,8 +43,8 @@ dialog{width:min(480px,94vw)}
 <div class="shell"><nav><button id="up">＋ Tải file lên</button><button id="back">📁 Tất cả thư mục</button></nav>
 <main><div class="bar"><h2 id="title"></h2><select id="sort" aria-label="Sắp xếp"><option value="new">Mới nhất trước</option><option value="old">Cũ nhất trước</option></select></div>
 <p id="note" role="status"></p><div id="grid"></div></main></div>
-<dialog id="dlg"><form method="dialog" id="uf"><p>File ảnh hoặc video, tối đa 50 MB. Ảnh sẽ được nén để tiết kiệm dung lượng.</p>
-<label for="file">Chọn file <b class="req">*</b></label><div class="pick"><input type="file" id="file" accept="image/*,video/*" required><button type="button" id="paste">📋 Paste File<small>bấm vào đây hoặc Ctrl + V</small></button></div><label for="code">Mã nhân viên <b class="req">*</b></label><input id="code" placeholder="Ví dụ: 8218" pattern="[A-Za-z0-9_\-]{2,20}" required>
+<dialog id="dlg"><form method="dialog" id="uf"><p>Mọi loại file, tối đa 50 MB. Ảnh sẽ được nén để tiết kiệm dung lượng.</p>
+<label for="file">Chọn file <b class="req">*</b></label><div class="pick"><input type="file" id="file" required><button type="button" id="paste">📋 Paste File<small>bấm vào đây hoặc Ctrl + V</small></button></div><label for="code">Mã nhân viên <b class="req">*</b></label><input id="code" placeholder="Ví dụ: 8218" pattern="[A-Za-z0-9_\-]{2,20}" required>
 <p class="req" id="warn" role="alert">⚠ Bắt buộc nhập mã nhân viên. Mã này dùng để tải xuống và xóa file.</p>
 <button class="main">Tải lên</button> <button type="button" onclick="dlg.close()">Đóng</button></form></dialog>
 <script>
@@ -74,7 +74,15 @@ function draw(){
     x.onclick=async()=>{const password=prompt(`Xóa “${f.name}”? File sẽ mất hẳn. Nhập mã nhân viên để xóa:`);if(!password)return;
       try{await api({op:'delete',code:current,id:f.id,password});await open_(current)}catch(e){alert(e.message)}};
     c.append(el('b','',f.name),img,el('small','',new Date(f.time).toLocaleString('vi-VN')),b,x);return c}))}
-function thumbnail(file){return new Promise(done=>{
+// File không phải ảnh/video: ảnh đại diện ghi đuôi file
+function badge(name){
+  const ext=(name.includes('.')?name.split('.').pop():'file').toUpperCase().slice(0,5);
+  const color=/^(XLSX?|XLSM|CSV)$/.test(ext)?'#1d7a46':/^DOCX?$/.test(ext)?'#1d5fbf':ext==='PDF'?'#c62828':/^PPTX?$/.test(ext)?'#c55a11':/^(ZIP|RAR|7Z)$/.test(ext)?'#8a6d00':'#5f6b7a';
+  const c=document.createElement('canvas');c.width=320;c.height=240;const x=c.getContext('2d');
+  x.fillStyle='#fff';x.fillRect(0,0,320,240);x.fillStyle=color;x.fillRect(70,60,180,120);
+  x.fillStyle='#fff';x.font='bold 46px sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(ext,160,122);
+  return new Promise(done=>c.toBlob(done,'image/jpeg',.9))}
+function thumbnail(file){if(!/^(image|video)\//.test(file.type))return badge(file.name);return new Promise(done=>{
   const video=file.type.startsWith('video'),m=document.createElement(video?'video':'img'),url=URL.createObjectURL(file);
   const c=document.createElement('canvas');c.width=320;c.height=240;const x=c.getContext('2d');
   let finished=false;
@@ -108,7 +116,6 @@ $('code').oninput=e=>e.target.setCustomValidity('');
 // Dán file từ bộ nhớ tạm
 const pasteHTML=$('paste').innerHTML;
 function useFile(f){
-  if(!/^(image|video)\//.test(f.type))return alert('Chỉ dán được ảnh hoặc video.');
   const d=new DataTransfer();d.items.add(f);$('file').files=d.files;$('paste').textContent='✓ Đã dán: '+f.name}
 document.addEventListener('paste',e=>{const f=e.clipboardData.files[0];if($('dlg').open&&f){e.preventDefault();useFile(f)}});
 $('paste').onclick=async()=>{
