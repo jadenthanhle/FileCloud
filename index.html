@@ -34,14 +34,17 @@ dialog{border:0;border-radius:18px;padding:22px;width:min(380px,92vw);box-shadow
 .file{padding:8px;font-size:13px}.file b{margin-bottom:6px}
 .file img{aspect-ratio:16/10;object-fit:contain}
 .file button{width:calc(50% - 3px);margin-top:6px;padding:5px 0;font-size:13px}.file .del{margin-left:6px}
+dialog{width:min(480px,94vw)}
+.pick{display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap}.pick input{flex:1 1 200px;width:auto;margin:0}
+#paste{flex:1 1 160px;border:2px dashed var(--blue);color:var(--blue);overflow-wrap:anywhere}#paste small{display:block;color:var(--mute);font-size:12px}
 </style></head><body>
 <header class="top"><div class="logo">☁️ FileCloud</div>
 <form id="find"><input id="q" placeholder="Tìm thư mục theo mã nhân viên" aria-label="Mã nhân viên"><button>Tìm</button></form></header>
 <div class="shell"><nav><button id="up">＋ Tải file lên</button><button id="back">📁 Tất cả thư mục</button></nav>
 <main><div class="bar"><h2 id="title"></h2><select id="sort" aria-label="Sắp xếp"><option value="new">Mới nhất trước</option><option value="old">Cũ nhất trước</option></select></div>
 <p id="note" role="status"></p><div id="grid"></div></main></div>
-<dialog id="dlg"><form method="dialog" id="uf"><p>File ảnh hoặc video, tối đa 50 MB</p>
-<label for="file">Chọn file <b class="req">*</b></label><input type="file" id="file" accept="image/*,video/*" required><label for="code">Mã nhân viên <b class="req">*</b></label><input id="code" placeholder="Ví dụ: 8218" pattern="[A-Za-z0-9_\-]{2,20}" required>
+<dialog id="dlg"><form method="dialog" id="uf"><p>File ảnh hoặc video, tối đa 50 MB. Ảnh sẽ được nén để tiết kiệm dung lượng.</p>
+<label for="file">Chọn file <b class="req">*</b></label><div class="pick"><input type="file" id="file" accept="image/*,video/*" required><button type="button" id="paste">📋 Paste File<small>bấm vào đây hoặc Ctrl + V</small></button></div><label for="code">Mã nhân viên <b class="req">*</b></label><input id="code" placeholder="Ví dụ: 8218" pattern="[A-Za-z0-9_\-]{2,20}" required>
 <p class="req" id="warn" role="alert">⚠ Bắt buộc nhập mã nhân viên. Mã này dùng để tải xuống và xóa file.</p>
 <button class="main">Tải lên</button> <button type="button" onclick="dlg.close()">Đóng</button></form></dialog>
 <script>
@@ -81,9 +84,19 @@ function thumbnail(file){return new Promise(done=>{
   m.onerror=finish;setTimeout(finish,8000);
   if(video){m.muted=true;m.playsInline=true;m.preload='auto';m.onloadeddata=()=>m.currentTime=Math.min(1,m.duration/2);m.onseeked=paint}else m.onload=paint;
   m.src=url})}
+// Nén ảnh: cạnh dài tối đa 3200px, JPEG 92%. PNG, video, GIF giữ nguyên.
+async function shrink(file){
+  if(!/^image\/(jpeg|webp)$/.test(file.type))return file;
+  try{const img=await createImageBitmap(file),k=Math.min(1,3200/Math.max(img.width,img.height));
+    const c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);
+    const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(img,0,0,c.width,c.height);
+    const blob=await new Promise(done=>c.toBlob(done,'image/jpeg',.92));
+    if(!blob||blob.size>=file.size)return file;
+    return new File([blob],file.name.replace(/\.\w+$/,'')+'.jpg',{type:'image/jpeg'})}
+  catch{return file}}
 const put=async(url,body,type)=>{const r=await fetch(url,{method:'PUT',headers:{'Content-Type':type},body});if(!r.ok)throw Error('Tải lên thất bại.')};
 $('uf').onsubmit=async e=>{
-  e.preventDefault();const f=$('file').files[0],code=$('code').value;
+  e.preventDefault();const f=await shrink($('file').files[0]),code=$('code').value;
   if(f.size>50*1024*1024)return alert('File lớn hơn 50 MB.');
   $('dlg').close();$('up').disabled=true;say('Đang tải lên, đừng đóng trang…');
   try{const d=await api({op:'upload',code,name:f.name});
@@ -92,6 +105,19 @@ $('uf').onsubmit=async e=>{
   $('up').disabled=false};
 $('code').oninvalid=e=>e.target.setCustomValidity(e.target.value?'Mã gồm 2-20 chữ hoặc số, không dấu, không cách.':'Bạn phải nhập mã nhân viên.');
 $('code').oninput=e=>e.target.setCustomValidity('');
+// Dán file từ bộ nhớ tạm
+const pasteHTML=$('paste').innerHTML;
+function useFile(f){
+  if(!/^(image|video)\//.test(f.type))return alert('Chỉ dán được ảnh hoặc video.');
+  const d=new DataTransfer();d.items.add(f);$('file').files=d.files;$('paste').textContent='✓ Đã dán: '+f.name}
+document.addEventListener('paste',e=>{const f=e.clipboardData.files[0];if($('dlg').open&&f){e.preventDefault();useFile(f)}});
+$('paste').onclick=async()=>{
+  try{for(const item of await navigator.clipboard.read()){const type=item.types.find(t=>t.startsWith('image/'));
+      if(type)return useFile(new File([await item.getType(type)],'anh-dan-'+Date.now()+'.'+type.split('/')[1],{type}))}
+    alert('Chưa thấy ảnh. Hãy copy ảnh rồi thử lại, hoặc nhấn Ctrl + V.')}
+  catch{alert('Trình duyệt không cho đọc bộ nhớ tạm. Hãy nhấn Ctrl + V.')}};
+$('file').onchange=()=>$('paste').innerHTML=pasteHTML;
+$('uf').onreset=()=>$('paste').innerHTML=pasteHTML;
 $('up').onclick=()=>$('dlg').showModal();$('back').onclick=home;$('sort').onchange=draw;
 $('find').onsubmit=e=>{e.preventDefault();$('q').value.trim()?open_($('q').value):home()};
 home();
