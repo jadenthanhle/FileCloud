@@ -28,6 +28,12 @@ dialog{border:0;border-radius:18px;padding:22px;width:min(380px,92vw);box-shadow
 .main{background:var(--blue);border-color:var(--blue);color:#fff}.main:hover{background:#1253b5}
 @media(max-width:700px){.top,.shell{grid-template-columns:1fr}main{min-height:60vh;padding:14px}nav{flex-direction:row}#back{width:auto}#grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}}
 .req{color:#c62828}#warn{font-size:13px;margin:0 0 12px}#code:user-invalid{border-color:#c62828}
+/* thẻ gọn */
+#grid{grid-template-columns:repeat(auto-fill,minmax(165px,1fr));max-width:100%;gap:10px}
+.folder{padding:9px 12px;gap:10px}.folder i{font-size:22px}
+.file{padding:8px;font-size:13px}.file b{margin-bottom:6px}
+.file img{aspect-ratio:16/10;object-fit:contain}
+.file button{width:calc(50% - 3px);margin-top:6px;padding:5px 0;font-size:13px}.file .del{margin-left:6px}
 </style></head><body>
 <header class="top"><div class="logo">☁️ FileCloud</div>
 <form id="find"><input id="q" placeholder="Tìm thư mục theo mã nhân viên" aria-label="Mã nhân viên"><button>Tìm</button></form></header>
