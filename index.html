@@ -27,6 +27,7 @@ main{background:var(--card);border-radius:18px;padding:18px 22px;min-height:calc
 dialog{border:0;border-radius:18px;padding:22px;width:min(380px,92vw);box-shadow:0 10px 40px #0004}dialog input{width:100%;margin-bottom:10px}
 .main{background:var(--blue);border-color:var(--blue);color:#fff}.main:hover{background:#1253b5}
 @media(max-width:700px){.top,.shell{grid-template-columns:1fr}main{min-height:60vh;padding:14px}nav{flex-direction:row}#back{width:auto}#grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}}
+.req{color:#c62828}#warn{font-size:13px;margin:0 0 12px}#code:user-invalid{border-color:#c62828}
 </style></head><body>
 <header class="top"><div class="logo">☁️ FileCloud</div>
 <form id="find"><input id="q" placeholder="Tìm thư mục theo mã nhân viên" aria-label="Mã nhân viên"><button>Tìm</button></form></header>
@@ -34,7 +35,8 @@ dialog{border:0;border-radius:18px;padding:22px;width:min(380px,92vw);box-shadow
 <main><div class="bar"><h2 id="title"></h2><select id="sort" aria-label="Sắp xếp"><option value="new">Mới nhất trước</option><option value="old">Cũ nhất trước</option></select></div>
 <p id="note" role="status"></p><div id="grid"></div></main></div>
 <dialog id="dlg"><form method="dialog" id="uf"><p>File ảnh hoặc video, tối đa 50 MB</p>
-<input type="file" id="file" accept="image/*,video/*" required><input id="code" placeholder="Mã nhân viên" pattern="[A-Za-z0-9_\-]{2,20}" required>
+<label for="file">Chọn file <b class="req">*</b></label><input type="file" id="file" accept="image/*,video/*" required><label for="code">Mã nhân viên <b class="req">*</b></label><input id="code" placeholder="Ví dụ: 8218" pattern="[A-Za-z0-9_\-]{2,20}" required>
+<p class="req" id="warn" role="alert">⚠ Bắt buộc nhập mã nhân viên. Mã này dùng để tải xuống và xóa file.</p>
 <button class="main">Tải lên</button> <button type="button" onclick="dlg.close()">Đóng</button></form></dialog>
 <script>
 const $=id=>document.getElementById(id);let current='',files=[];
@@ -82,6 +84,8 @@ $('uf').onsubmit=async e=>{
     await put(d.thumb,await thumbnail(f),'image/jpeg');await put(d.file,f,f.type||'application/octet-stream');
     $('uf').reset();await open_(code)}catch(err){say(err.message)}
   $('up').disabled=false};
+$('code').oninvalid=e=>e.target.setCustomValidity(e.target.value?'Mã gồm 2-20 chữ hoặc số, không dấu, không cách.':'Bạn phải nhập mã nhân viên.');
+$('code').oninput=e=>e.target.setCustomValidity('');
 $('up').onclick=()=>$('dlg').showModal();$('back').onclick=home;$('sort').onchange=draw;
 $('find').onsubmit=e=>{e.preventDefault();$('q').value.trim()?open_($('q').value):home()};
 home();
