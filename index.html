@@ -1,0 +1,70 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>FileCloud</title>
+<style>
+:root{--bg:#eef3f8;--card:#fff;--ink:#14253d;--blue:#1f5eff;--tab:#ffc845;color-scheme:light dark}
+@media(prefers-color-scheme:dark){:root{--bg:#101826;--card:#1b2638;--ink:#e8eef8}}
+*{box-sizing:border-box}body{margin:0 auto;max-width:900px;padding:20px;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+header,.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+input,select,button{font:inherit;padding:10px 14px;border-radius:8px;border:1px solid #8a9ab5;background:var(--card);color:var(--ink)}
+button{cursor:pointer}.main{background:var(--blue);border-color:var(--blue);color:#fff}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:14px;margin-top:20px}
+.folder{margin-top:14px;text-align:left;background:var(--tab);color:#2b2000;border:0;border-radius:0 10px 10px 10px;position:relative;min-height:100px}
+.folder:before{content:"";position:absolute;left:0;top:-13px;width:45%;height:14px;background:var(--tab);border-radius:8px 8px 0 0}
+.file{background:var(--card);border-radius:10px;padding:10px;overflow-wrap:anywhere}
+.file img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:6px}.file button{width:100%}
+dialog{border:0;border-radius:12px;background:var(--card);color:var(--ink);width:min(360px,92vw)}dialog input{width:100%;margin-bottom:10px}
+</style></head><body>
+<header><h1>FileCloud</h1><button class="main" id="up">Tải file lên</button></header>
+<form class="bar" id="find" style="justify-content:start"><input id="q" placeholder="Gõ mã nhân viên"><button>Tìm thư mục</button></form>
+<div class="bar"><h2 id="title"></h2><span><select id="sort"><option value="new">Mới nhất trước</option><option value="old">Cũ nhất trước</option></select> <button id="back">Về Cloud</button></span></div>
+<p id="note" role="status"></p><div id="grid"></div>
+<dialog id="dlg"><form method="dialog" id="uf"><p>File ảnh hoặc video, tối đa 50 MB</p>
+<input type="file" id="file" accept="image/*,video/*" required><input id="code" placeholder="Mã nhân viên" pattern="[A-Za-z0-9_\-]{2,20}" required>
+<button class="main">Tải lên</button> <button type="button" onclick="dlg.close()">Đóng</button></form></dialog>
+<script>
+const $=id=>document.getElementById(id);let current='',files=[];
+const say=t=>$('note').textContent=t;
+async function api(body,get){
+  const r=await fetch('/api/cloud'+(get?'?'+new URLSearchParams(body):''),get?{}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+  const d=await r.json();if(!r.ok)throw Error(d.error);return d}
+function el(tag,cls,text){const e=document.createElement(tag);e.className=cls||'';if(text)e.textContent=text;return e}
+async function home(){
+  current='';$('title').textContent='Cloud';$('sort').hidden=$('back').hidden=true;say('Đang tải…');$('grid').replaceChildren();
+  try{const d=await api({op:'folders'},true);
+    say(d.folders.length?`File tự xóa sau ${d.keep>=60?+(d.keep/60).toFixed(1)+" giờ":d.keep+" phút"}.`:'Chưa có file. Bấm “Tải file lên” để bắt đầu.');
+    d.folders.forEach(f=>{const b=el('button','folder',`${f.code} (${f.count} file)`);b.onclick=()=>open_(f.code);$('grid').append(b)})
+  }catch(e){say(e.message)}}
+async function open_(code){
+  current=code.trim().toUpperCase();$('title').textContent='Thư mục '+current;$('sort').hidden=$('back').hidden=false;say('Đang tải…');$('grid').replaceChildren();
+  try{files=(await api({op:'list',code:current},true)).files;draw()}catch(e){say(e.message)}}
+function draw(){
+  say(files.length?'':'Thư mục này chưa có file hoặc file đã hết hạn.');
+  const s=$('sort').value==='new'?-1:1;
+  $('grid').replaceChildren(...[...files].sort((a,b)=>s*(a.time-b.time)).map(f=>{
+    const c=el('div','file'),img=el('img'),b=el('button','','Tải xuống');img.src=f.thumb||'';img.alt=f.name;
+    b.onclick=async()=>{const password=prompt('Nhập mã nhân viên để tải xuống');if(!password)return;
+      try{location.href=(await api({op:'download',code:current,id:f.id,password})).url}catch(e){alert(e.message)}};
+    c.append(img,el('div','',f.name),el('small','',new Date(f.time).toLocaleString('vi-VN')),b);return c}))}
+function thumbnail(file){return new Promise(done=>{
+  const video=file.type.startsWith('video'),m=document.createElement(video?'video':'img'),url=URL.createObjectURL(file);
+  const c=document.createElement('canvas');c.width=320;c.height=240;const x=c.getContext('2d');
+  let finished=false;
+  const finish=()=>{if(finished)return;finished=true;URL.revokeObjectURL(url);c.toBlob(done,'image/jpeg',.7)};
+  const paint=()=>{const w=m.videoWidth||m.width,h=m.videoHeight||m.height,k=Math.max(320/w,240/h);
+    if(w)x.drawImage(m,(320-w*k)/2,(240-h*k)/2,w*k,h*k);finish()};
+  m.onerror=finish;setTimeout(finish,8000);
+  if(video){m.muted=true;m.playsInline=true;m.preload='auto';m.onloadeddata=()=>m.currentTime=Math.min(1,m.duration/2);m.onseeked=paint}else m.onload=paint;
+  m.src=url})}
+const put=async(url,body,type)=>{const r=await fetch(url,{method:'PUT',headers:{'Content-Type':type},body});if(!r.ok)throw Error('Tải lên thất bại.')};
+$('uf').onsubmit=async e=>{
+  e.preventDefault();const f=$('file').files[0],code=$('code').value;
+  if(f.size>50*1024*1024)return alert('File lớn hơn 50 MB.');
+  $('dlg').close();$('up').disabled=true;say('Đang tải lên, đừng đóng trang…');
+  try{const d=await api({op:'upload',code,name:f.name});
+    await put(d.thumb,await thumbnail(f),'image/jpeg');await put(d.file,f,f.type||'application/octet-stream');
+    $('uf').reset();await open_(code)}catch(err){say(err.message)}
+  $('up').disabled=false};
+$('up').onclick=()=>$('dlg').showModal();$('back').onclick=home;$('sort').onchange=draw;
+$('find').onsubmit=e=>{e.preventDefault();$('q').value.trim()?open_($('q').value):home()};
+home();
+</script></body></html>
