@@ -50,6 +50,12 @@ export default async function handler(req, res) {
       const data = must(await store.createSignedUrl(`${code}/${f.id}`, 60, { download: f.name }));
       return res.json({ url: data.signedUrl });
     }
+    if (req.method === 'POST' && q.op === 'delete') {
+      if (String(q.password || '').trim().toUpperCase() !== code) return res.status(401).json({ error: 'Sai mã nhân viên.' });
+      if (!ID.test(q.id)) return res.status(400).json({ error: 'File không hợp lệ.' });
+      must(await store.remove([`${code}/${q.id}`, `${code}/thumbs/${q.id}`]));
+      return res.json({ ok: true });
+    }
     res.status(400).json({ error: 'Yêu cầu không hợp lệ.' });
   } catch (e) {
     console.error(e);
