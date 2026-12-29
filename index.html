@@ -37,6 +37,7 @@ dialog{border:0;border-radius:18px;padding:22px;width:min(380px,92vw);box-shadow
 dialog{width:min(480px,94vw)}
 .pick{display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap}.pick input{flex:1 1 200px;width:auto;margin:0}
 #paste{flex:1 1 160px;border:2px dashed var(--blue);color:var(--blue);overflow-wrap:anywhere}#paste small{display:block;color:var(--mute);font-size:12px}
+#at{margin:0 0 6px;font-size:18px;overflow-wrap:anywhere}#an{white-space:pre-line;color:var(--mute)}
 </style></head><body>
 <header class="top"><div class="logo">☁️ FileCloud</div>
 <form id="find"><input id="q" placeholder="Tìm thư mục theo mã nhân viên" aria-label="Mã nhân viên"><button>Tìm</button></form></header>
@@ -47,9 +48,18 @@ dialog{width:min(480px,94vw)}
 <label for="file">Chọn file <b class="req">*</b></label><div class="pick"><input type="file" id="file" multiple required><button type="button" id="paste">📋 Paste File<small>bấm vào đây hoặc Ctrl + V</small></button></div><label for="code">Mã nhân viên <b class="req">*</b></label><input id="code" placeholder="Ví dụ: 8218" pattern="[A-Za-z0-9_\-]{2,20}" required>
 <p class="req" id="warn" role="alert">⚠ Bắt buộc nhập mã nhân viên. Mã này dùng để tải xuống và xóa file.</p>
 <button class="main">Tải lên</button> <button type="button" onclick="dlg.close()">Đóng</button></form></dialog>
+<dialog id="ask"><form id="af" novalidate><h3 id="at"></h3><p id="an"></p>
+<div id="ac"><label for="pw">Mã nhân viên <b class="req">*</b></label><input id="pw" type="password" autocomplete="off" placeholder="Nhập mã nhân viên"></div>
+<p class="req" id="ae" role="alert"></p><button class="main" id="ok"></button> <button type="button" id="no">Đóng</button></form></dialog>
 <script>
 const $=id=>document.getElementById(id);let current='',files=[];
 const say=t=>$('note').textContent=t;
+// Hộp thoại của web: hỏi mã nhân viên hoặc thông báo
+let job=null;
+function ask(title,note,okText,run){
+  job=run;$('at').textContent=title;$('an').textContent=note;$('ae').textContent='';$('pw').value='';
+  $('ac').hidden=!run;$('ok').hidden=!run;$('ok').textContent=okText;$('ok').disabled=false;$('ask').showModal();if(run)$('pw').focus()}
+const notify=text=>ask('Thông báo',text,'',null);
 async function api(body,get){
   const r=await fetch('/api/cloud'+(get?'?'+new URLSearchParams(body):''),get?{}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
   const d=await r.json();if(!r.ok)throw Error(d.error);return d}
@@ -57,7 +67,7 @@ function el(tag,cls,text){const e=document.createElement(tag);e.className=cls||'
 async function home(){
   current='';$('title').textContent='Cloud của tôi';$('sort').hidden=true;say('Đang tải…');$('grid').replaceChildren();
   try{const d=await api({op:'folders'},true);
-    say(d.folders.length?`File tự xóa sau ${d.keep>=60?+(d.keep/60).toFixed(1)+" giờ":d.keep+" phút"}.`:'Chưa có file. Bấm “Tải file lên” để bắt đầu.');
+    say(d.folders.length?`File tự xóa sau ${d.keep>=60?+(d.keep/60).toFixed(1)+" giờ":d.keep+" phút"}, hoặc ngay sau khi tải xuống.`:'Chưa có file. Bấm “Tải file lên” để bắt đầu.');
     d.folders.forEach(f=>{const b=el('button','folder'),t=el('span','',f.code);t.append(el('small','',f.count+' file'));b.append(el('i','','📁'),t);b.onclick=()=>open_(f.code);$('grid').append(b)})
   }catch(e){say(e.message)}}
 async function open_(code){
@@ -68,12 +78,17 @@ function draw(){
   const s=$('sort').value==='new'?-1:1;
   $('grid').replaceChildren(...[...files].sort((a,b)=>s*(a.time-b.time)).map(f=>{
     const c=el('div','file'),img=el('img'),b=el('button','','Tải xuống');img.src=f.thumb||'';img.alt=f.name;c.title=f.name;
-    b.onclick=async()=>{const password=prompt('Nhập mã nhân viên để tải xuống');if(!password)return;
-      try{location.href=(await api({op:'download',code:current,id:f.id,password})).url}catch(e){alert(e.message)}};
+    b.onclick=()=>ask('Tải xuống “'+f.name+'”','Tải xong, file sẽ bị xóa khỏi cloud.','Tải xuống',async password=>{
+      const {url}=await api({op:'download',code:current,id:f.id,password});
+      const r=await fetch(url);if(!r.ok)throw Error('Tải xuống thất bại, file vẫn được giữ lại.');
+      const link=el('a');link.href=URL.createObjectURL(await r.blob());link.download=f.name;
+      document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(link.href),60000);
+      await api({op:'delete',code:current,id:f.id,password});await open_(current);say('Đã tải xong, file đã được xóa khỏi cloud.')});
     const x=el('button','del','Xóa');
-    x.onclick=async()=>{const password=prompt(`Xóa “${f.name}”? File sẽ mất hẳn. Nhập mã nhân viên để xóa:`);if(!password)return;
-      try{await api({op:'delete',code:current,id:f.id,password});await open_(current)}catch(e){alert(e.message)}};
-    c.append(el('b','',f.name),img,el('small','',new Date(f.time).toLocaleString('vi-VN')),b,x);return c}))}
+    x.onclick=()=>ask('Xóa “'+f.name+'”','File sẽ mất hẳn, không lấy lại được.','Xóa file',async password=>{
+      await api({op:'delete',code:current,id:f.id,password});await open_(current)});
+    c.append(el('b','',f.name),img,el('small','',new Date(f.time).toLocaleString('vi-VN')),b,x);
+    return c}))}
 // File không phải ảnh/video: ảnh đại diện ghi đuôi file
 function badge(name){
   const ext=(name.includes('.')?name.split('.').pop():'file').toUpperCase().slice(0,5);
@@ -116,7 +131,7 @@ $('uf').onsubmit=async e=>{
       await put(d.thumb,await thumbnail(f),'image/jpeg');await put(d.file,f,f.type||'application/octet-stream')}
     catch(err){failed.push(`${original.name}: ${err.message}`)}}
   $('up').disabled=false;await open_(code);
-  if(failed.length)alert('Không tải được:\n'+failed.join('\n'))};
+  if(failed.length)notify('Không tải được:\n'+failed.join('\n'))};
 // Dán file từ bộ nhớ tạm
 const pasteHTML=$('paste').innerHTML;
 function useFiles(list){
@@ -127,10 +142,18 @@ document.addEventListener('paste',e=>{const l=[...e.clipboardData.files];if($('d
 $('paste').onclick=async()=>{
   try{for(const item of await navigator.clipboard.read()){const type=item.types.find(t=>t.startsWith('image/'));
       if(type)return useFile(new File([await item.getType(type)],'anh-dan-'+Date.now()+'.'+type.split('/')[1],{type}))}
-    alert('Chưa thấy ảnh. Hãy copy ảnh rồi thử lại, hoặc nhấn Ctrl + V.')}
-  catch{alert('Trình duyệt không cho đọc bộ nhớ tạm. Hãy nhấn Ctrl + V.')}};
+    notify('Chưa thấy ảnh. Hãy copy ảnh rồi thử lại, hoặc nhấn Ctrl + V.')}
+  catch{notify('Trình duyệt không cho đọc bộ nhớ tạm. Hãy nhấn Ctrl + V.')}};
 $('file').onchange=()=>$('paste').innerHTML=pasteHTML;
 $('uf').onreset=()=>$('paste').innerHTML=pasteHTML;
+$('no').onclick=()=>$('ask').close();
+$('af').onsubmit=async e=>{
+  e.preventDefault();if(!job)return;
+  const password=$('pw').value.trim(),label=$('ok').textContent;
+  if(!password){$('ae').textContent='Bạn phải nhập mã nhân viên.';return}
+  $('ok').disabled=true;$('ok').textContent='Đang xử lý…';$('ae').textContent='';
+  try{await job(password);$('ask').close()}
+  catch(err){$('ae').textContent=err.message;$('ok').disabled=false;$('ok').textContent=label}};
 $('up').onclick=()=>$('dlg').showModal();$('back').onclick=home;$('sort').onchange=draw;
 $('find').onsubmit=e=>{e.preventDefault();$('q').value.trim()?open_($('q').value):home()};
 home();
