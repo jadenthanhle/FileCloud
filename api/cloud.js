@@ -10,7 +10,7 @@ const parse = id => {
 };
 
 async function files(store, code) {
-  const all = must(await store.list(code, { limit: 1000 })).filter(f => ID.test(f.name)).map(f => parse(f.name));
+  const all = must(await store.list(code, { limit: 1000 })).filter(f => ID.test(f.name)).map(f => ({ ...parse(f.name), size: f.metadata?.size }));
   const limit = Date.now() - KEEP * 60000;
   const old = all.filter(f => f.time < limit);
   if (old.length) must(await store.remove(old.flatMap(f => [`${code}/${f.id}`, `${code}/thumbs/${f.id}`])));
