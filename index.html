@@ -129,13 +129,16 @@ function draw(){
     const x=el('button','del','Xóa');
     x.onclick=()=>ask('Xóa “'+f.name+'”','File sẽ mất hẳn, không lấy lại được.','Xóa file',async password=>{
       await api({op:'delete',code:current,id:f.id,password});await open_(current)});
-    c.append(el('b','',f.name),img,el('small','',new Date(f.time).toLocaleString('vi-VN')),b,x);
+    c.append(el('b','',f.name),img,el('small','',new Date(f.time).toLocaleString('vi-VN')),el('small','',fmt(f.size)),b,x);
     const mark=()=>{c.classList.toggle('on',picked.has(f.id));c.setAttribute('aria-pressed',picked.has(f.id))};
     const toggle=()=>{picked.has(f.id)?picked.delete(f.id):picked.add(f.id);mark();bar()};
     c.tabIndex=0;c.setAttribute('role','button');mark();
     c.onclick=e=>{if(!e.target.closest('button'))toggle()};
     c.onkeydown=e=>{if(e.target===c&&(e.key==='Enter'||e.key===' ')){e.preventDefault();toggle()}};
     return c}))}
+function fmt(n){
+  if(n==null)return '';const units=['B','KB','MB','GB'];let i=0;while(n>=1024&&i<3){n/=1024;i++}
+  return 'Dung lượng: '+n.toLocaleString('vi-VN',{maximumFractionDigits:i>1?1:0})+' '+units[i]}
 function bar(){$('sel').hidden=!picked.size;$('dl').textContent=`▼ Tải ${picked.size} file đã chọn`;$('rm').textContent=`Xóa ${picked.size} file`}
 function save(blob,name){
   const link=el('a');link.href=URL.createObjectURL(blob);link.download=name;
