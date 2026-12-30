@@ -1,5 +1,6 @@
 <!doctype html><html lang="vi"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>FileCloud</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&display=swap">
 <style>
 :root{--bg:#f6f8fc;--card:#fff;--soft:#eef2f9;--ink:#1f2430;--mute:#667085;--blue:#1765d8;--line:#dde3ee}
 *{box-sizing:border-box}[hidden]{display:none!important}
@@ -44,15 +45,39 @@ dialog{width:min(480px,94vw)}
 .tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center}#sel{display:flex;gap:8px}
 #dl{background:#c62828;border-color:#c62828;color:#fff;font-weight:600}#dl:hover{background:#a81f1f}
 #rm{border-color:#c62828;color:#c62828}
+/* giao diện pixel */
+:root{--bg:#cfcfcf;--card:#fff;--soft:#f9f9f9;--ink:#0a0a0a;--mute:#555;--line:#0a0a0a;--blue:#0a0a0a;--red:#e5383b;--yellow:#f7d154}
+body{font-family:'Space Mono',ui-monospace,monospace;font-size:14px}
+input,select,button,#paste{border:3px solid var(--ink);border-radius:0}
+input{background:var(--soft)}button,select{font-weight:700}button:hover{background:var(--yellow)}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.logo,h2,h3,#up,.folder{font-weight:700;text-transform:uppercase}.logo{white-space:nowrap}h2{font-weight:700}
+#find{background:var(--card);border:3px solid var(--ink);border-radius:0;padding:0}#find input{border:0}
+#find button{border-radius:0;background:var(--red);color:#fff;border-left:3px solid var(--ink);padding-inline:22px}
+main,dialog{border:3px solid var(--ink);border-radius:0}
+#up,.main,#dl{background:var(--red);border:3px solid var(--ink);border-radius:0;color:#fff;box-shadow:none}
+#up:hover,.main:hover,#dl:hover{background:#c42a2d}
+#back{background:var(--yellow);border:3px solid var(--ink);border-radius:0;font-weight:700}
+.folder{background:var(--card);border:3px solid var(--ink);border-radius:0}.folder:hover{background:var(--yellow)}.folder small{text-transform:none}
+.file{background:var(--card);border:3px solid var(--ink);border-radius:0}.file b{font-weight:700}
+.file img{border-radius:0}.file button{color:var(--ink);border-width:2px}.file .del,#rm{color:var(--red);border-color:var(--ink)}
+.file.on{border-color:var(--red);background:var(--yellow);box-shadow:0 0 0 2px var(--red)}.file.on small{color:var(--ink)}
+.file.on b::before{color:var(--red)}.file.on button{background:var(--card)}
+#cancel{color:var(--ink)}.req{color:var(--red)}
+#paste{border-style:dashed}
+.px{display:inline-block;flex:none;width:1.3em;height:1.1em;vertical-align:-.15em;margin-right:8px;background:center/contain no-repeat;image-rendering:pixelated}
+.px-heart{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%207%206%27%20shape-rendering%3D%27crispEdges%27%3E%3Cpath%20fill%3D%27%23e5383b%27%20d%3D%27M1%200h1v1h-1zM2%200h1v1h-1zM4%200h1v1h-1zM5%200h1v1h-1zM0%201h1v1h-1zM1%201h1v1h-1zM2%201h1v1h-1zM3%201h1v1h-1zM4%201h1v1h-1zM5%201h1v1h-1zM6%201h1v1h-1zM0%202h1v1h-1zM1%202h1v1h-1zM2%202h1v1h-1zM3%202h1v1h-1zM4%202h1v1h-1zM5%202h1v1h-1zM6%202h1v1h-1zM1%203h1v1h-1zM2%203h1v1h-1zM3%203h1v1h-1zM4%203h1v1h-1zM5%203h1v1h-1zM2%204h1v1h-1zM3%204h1v1h-1zM4%204h1v1h-1zM3%205h1v1h-1z%27/%3E%3C/svg%3E");margin:0 0 0 6px;width:.8em}.px-cloud{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2011%206%27%20shape-rendering%3D%27crispEdges%27%3E%3Cpath%20fill%3D%27%23e5383b%27%20d%3D%27M4%200h1v1h-1zM5%200h1v1h-1zM6%200h1v1h-1zM2%201h1v1h-1zM3%201h1v1h-1zM4%201h1v1h-1zM5%201h1v1h-1zM6%201h1v1h-1zM7%201h1v1h-1zM8%201h1v1h-1zM1%202h1v1h-1zM2%202h1v1h-1zM3%202h1v1h-1zM4%202h1v1h-1zM5%202h1v1h-1zM6%202h1v1h-1zM7%202h1v1h-1zM8%202h1v1h-1zM9%202h1v1h-1zM0%203h1v1h-1zM1%203h1v1h-1zM2%203h1v1h-1zM3%203h1v1h-1zM4%203h1v1h-1zM5%203h1v1h-1zM6%203h1v1h-1zM7%203h1v1h-1zM8%203h1v1h-1zM9%203h1v1h-1zM10%203h1v1h-1zM0%204h1v1h-1zM1%204h1v1h-1zM2%204h1v1h-1zM3%204h1v1h-1zM4%204h1v1h-1zM5%204h1v1h-1zM6%204h1v1h-1zM7%204h1v1h-1zM8%204h1v1h-1zM9%204h1v1h-1zM10%204h1v1h-1zM1%205h1v1h-1zM2%205h1v1h-1zM3%205h1v1h-1zM4%205h1v1h-1zM5%205h1v1h-1zM6%205h1v1h-1zM7%205h1v1h-1zM8%205h1v1h-1zM9%205h1v1h-1z%27/%3E%3C/svg%3E");width:1.6em}
+.px-folder{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%209%206%27%20shape-rendering%3D%27crispEdges%27%3E%3Cpath%20fill%3D%27%230a0a0a%27%20d%3D%27M0%200h1v1h-1zM1%200h1v1h-1zM2%200h1v1h-1zM3%200h1v1h-1zM0%201h1v1h-1zM1%201h1v1h-1zM2%201h1v1h-1zM3%201h1v1h-1zM4%201h1v1h-1zM5%201h1v1h-1zM6%201h1v1h-1zM7%201h1v1h-1zM8%201h1v1h-1zM0%202h1v1h-1zM1%202h1v1h-1zM2%202h1v1h-1zM3%202h1v1h-1zM4%202h1v1h-1zM5%202h1v1h-1zM6%202h1v1h-1zM7%202h1v1h-1zM8%202h1v1h-1zM0%203h1v1h-1zM1%203h1v1h-1zM2%203h1v1h-1zM3%203h1v1h-1zM4%203h1v1h-1zM5%203h1v1h-1zM6%203h1v1h-1zM7%203h1v1h-1zM8%203h1v1h-1zM0%204h1v1h-1zM1%204h1v1h-1zM2%204h1v1h-1zM3%204h1v1h-1zM4%204h1v1h-1zM5%204h1v1h-1zM6%204h1v1h-1zM7%204h1v1h-1zM8%204h1v1h-1zM0%205h1v1h-1zM1%205h1v1h-1zM2%205h1v1h-1zM3%205h1v1h-1zM4%205h1v1h-1zM5%205h1v1h-1zM6%205h1v1h-1zM7%205h1v1h-1zM8%205h1v1h-1z%27/%3E%3C/svg%3E")}.px-clip{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%207%207%27%20shape-rendering%3D%27crispEdges%27%3E%3Cpath%20fill%3D%27%230a0a0a%27%20d%3D%27M2%200h1v1h-1zM3%200h1v1h-1zM4%200h1v1h-1zM0%201h1v1h-1zM1%201h1v1h-1zM2%201h1v1h-1zM3%201h1v1h-1zM4%201h1v1h-1zM5%201h1v1h-1zM6%201h1v1h-1zM0%202h1v1h-1zM6%202h1v1h-1zM0%203h1v1h-1zM2%203h1v1h-1zM3%203h1v1h-1zM4%203h1v1h-1zM6%203h1v1h-1zM0%204h1v1h-1zM6%204h1v1h-1zM0%205h1v1h-1zM2%205h1v1h-1zM3%205h1v1h-1zM4%205h1v1h-1zM6%205h1v1h-1zM0%206h1v1h-1zM1%206h1v1h-1zM2%206h1v1h-1zM3%206h1v1h-1zM4%206h1v1h-1zM5%206h1v1h-1zM6%206h1v1h-1z%27/%3E%3C/svg%3E")}.px-warn{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%207%207%27%20shape-rendering%3D%27crispEdges%27%3E%3Cpath%20fill%3D%27%23e5383b%27%20d%3D%27M3%200h1v1h-1zM2%201h1v1h-1zM3%201h1v1h-1zM4%201h1v1h-1zM2%202h1v1h-1zM4%202h1v1h-1zM1%203h1v1h-1zM2%203h1v1h-1zM4%203h1v1h-1zM5%203h1v1h-1zM1%204h1v1h-1zM2%204h1v1h-1zM4%204h1v1h-1zM5%204h1v1h-1zM0%205h1v1h-1zM1%205h1v1h-1zM2%205h1v1h-1zM4%205h1v1h-1zM5%205h1v1h-1zM6%205h1v1h-1zM0%206h1v1h-1zM1%206h1v1h-1zM2%206h1v1h-1zM3%206h1v1h-1zM4%206h1v1h-1zM5%206h1v1h-1zM6%206h1v1h-1z%27/%3E%3C/svg%3E")}
+.folder .px{width:26px;height:20px;margin:0}
 </style></head><body>
-<header class="top"><div class="logo">☁️ FileCloud</div>
+<header class="top"><div class="logo"><i class="px px-cloud"></i>FileCloud<i class="px px-heart"></i></div>
 <form id="find"><input id="q" placeholder="Tìm thư mục theo mã nhân viên" aria-label="Mã nhân viên"><button>Tìm</button></form></header>
-<div class="shell"><nav><button id="up">＋ Tải file lên</button><button id="back">📁 Tất cả thư mục</button></nav>
+<div class="shell"><nav><button id="up">＋ Tải file lên</button><button id="back"><i class="px px-folder"></i>Tất cả thư mục</button></nav>
 <main><div class="bar"><h2 id="title"></h2><div class="tools"><div id="sel" hidden><button id="dl"></button><button id="rm">Xóa</button><button id="cancel">Hủy</button></div><select id="sort" aria-label="Sắp xếp"><option value="new">Mới nhất trước</option><option value="old">Cũ nhất trước</option></select></div></div>
 <p id="note" role="status"></p><div id="grid"></div></main></div>
 <dialog id="dlg"><form method="dialog" id="uf"><p>Mọi loại file, tối đa 50 MB mỗi file, chọn được nhiều file. Ảnh sẽ được nén để tiết kiệm dung lượng.</p>
-<label for="file">Chọn file <b class="req">*</b></label><div class="pick"><input type="file" id="file" multiple required><button type="button" id="paste">📋 Paste File<small>bấm vào đây hoặc Ctrl + V</small></button></div><label for="code">Mã nhân viên <b class="req">*</b></label><input id="code" placeholder="Ví dụ: 8218" pattern="[A-Za-z0-9_\-]{2,20}" required>
-<p class="req" id="warn" role="alert">⚠ Bắt buộc nhập mã nhân viên. Mã này dùng để tải xuống và xóa file.</p>
+<label for="file">Chọn file <b class="req">*</b></label><div class="pick"><input type="file" id="file" multiple required><button type="button" id="paste"><i class="px px-clip"></i>Paste File<small>bấm vào đây hoặc Ctrl + V</small></button></div><label for="code">Mã nhân viên <b class="req">*</b></label><input id="code" placeholder="Ví dụ: 8218" pattern="[A-Za-z0-9_\-]{2,20}" required>
+<p class="req" id="warn" role="alert"><i class="px px-warn"></i>Bắt buộc nhập mã nhân viên. Mã này dùng để tải xuống và xóa file.</p>
 <button class="main">Tải lên</button> <button type="button" onclick="dlg.close()">Đóng</button></form></dialog>
 <dialog id="ask"><form id="af" novalidate><h3 id="at"></h3><p id="an"></p>
 <div id="ac"><label for="pw">Mã nhân viên <b class="req">*</b></label><input id="pw" type="text" autocomplete="off" placeholder="Nhập mã nhân viên"></div>
@@ -74,7 +99,7 @@ async function home(){
   current='';picked.clear();bar();$('title').textContent='Cloud của tôi';$('sort').hidden=true;say('Đang tải…');$('grid').replaceChildren();
   try{const d=await api({op:'folders'},true);
     say(d.folders.length?`File tự xóa sau ${d.keep>=60?+(d.keep/60).toFixed(1)+" giờ":d.keep+" phút"}, hoặc ngay sau khi tải xuống.`:'Chưa có file. Bấm “Tải file lên” để bắt đầu.');
-    d.folders.forEach(f=>{const b=el('button','folder'),t=el('span','',f.code);t.append(el('small','',f.count+' file'));b.append(el('i','','📁'),t);b.onclick=()=>open_(f.code);$('grid').append(b)})
+    d.folders.forEach(f=>{const b=el('button','folder'),t=el('span','',f.code);t.append(el('small','',f.count+' file'));b.append(el('i','px px-folder'),t);b.onclick=()=>open_(f.code);$('grid').append(b)})
   }catch(e){say(e.message)}}
 async function open_(code){
   const next=code.trim().toUpperCase();if(next!==current){picked.clear();files=[]}current=next;bar();$('title').textContent='Cloud của tôi › '+current;$('sort').hidden=false;say('Đang tải…');$('grid').replaceChildren();
@@ -101,7 +126,7 @@ function draw(){
     c.onclick=e=>{if(!e.target.closest('button'))toggle()};
     c.onkeydown=e=>{if(e.target===c&&(e.key==='Enter'||e.key===' ')){e.preventDefault();toggle()}};
     return c}))}
-function bar(){$('sel').hidden=!picked.size;$('dl').textContent=`⬇ Tải ${picked.size} file đã chọn`;$('rm').textContent=`Xóa ${picked.size} file`}
+function bar(){$('sel').hidden=!picked.size;$('dl').textContent=`▼ Tải ${picked.size} file đã chọn`;$('rm').textContent=`Xóa ${picked.size} file`}
 function save(blob,name){
   const link=el('a');link.href=URL.createObjectURL(blob);link.download=name;
   document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(link.href),60000)}
