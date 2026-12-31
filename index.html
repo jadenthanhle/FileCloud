@@ -1,4 +1,4 @@
-<!doctype html><html class="mono" lang="vi"><head><meta charset="utf-8">
+<!doctype html><html lang="vi"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>FileCloud</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&display=swap">
 <style>
@@ -79,22 +79,6 @@ main,dialog{border:3px solid var(--ink);border-radius:0}
 @keyframes fly{from{transform:translateY(-6px) rotate(-8deg)}to{transform:translateY(8px) rotate(8deg)}}
 @media(max-width:1100px){.hearts{display:none}}
 @media(prefers-reduced-motion:reduce){.hearts .px-heart{animation:none}}
-/* đen trắng kiểu Mac 1984 */
-.mono{--bg:#999;--card:#fff;--soft:#fff;--mute:#000;--red:#000;--yellow:#fff}
-.mono body{background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%274%27%20height%3D%274%27%20shape-rendering%3D%27crispEdges%27%3E%3Cpath%20fill%3D%27%23fff%27%20d%3D%27M0%200h4v4H0z%27/%3E%3Cpath%20fill%3D%27%23777%27%20d%3D%27M0%200h2v2H0zM2%202h2v2H2z%27/%3E%3C/svg%3E")}
-.mono :is(input,select,button,#paste,main,dialog,.folder,.file,#find){border-width:2px}
-.mono :is(main,dialog,.folder,.file,#find,#up,#back,select){box-shadow:4px 4px 0 #000}
-.mono :is(.logo,#find){background:#fff}.mono .logo{border:2px solid #000;padding:4px 8px;font-size:18px}
-.mono main{padding-top:0}
-.mono main::before{content:"";display:block;height:22px;margin:0 -20px 16px;border-bottom:2px solid #000;background:repeating-linear-gradient(#fff 0 3px,#000 3px 5px)}
-.mono :is(#up,.main,#dl,#find button){background:#000;color:#fff}
-.mono button:not(#up,.main,#dl,#find button):hover,.mono .folder:hover{background:#000;color:#fff}
-.mono .folder:hover .px,.mono .folder:hover small{filter:invert(1);color:#000}
-.mono .file.on{background:#000;color:#fff}.mono .file.on small,.mono .file.on b::before{color:#fff}
-.mono .px{filter:brightness(0)}.mono .folder:hover .px{filter:brightness(0) invert(1)}
-.mono .px-cloud{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2010%209%27%20shape-rendering%3D%27crispEdges%27%3E%3Cpath%20d%3D%27M0%200h1v1h-1zM1%200h1v1h-1zM2%200h1v1h-1zM3%200h1v1h-1zM4%200h1v1h-1zM5%200h1v1h-1zM6%200h1v1h-1zM7%200h1v1h-1zM8%200h1v1h-1zM0%201h1v1h-1zM2%201h1v1h-1zM7%201h1v1h-1zM9%201h1v1h-1zM0%202h1v1h-1zM2%202h1v1h-1zM7%202h1v1h-1zM9%202h1v1h-1zM0%203h1v1h-1zM2%203h1v1h-1zM3%203h1v1h-1zM4%203h1v1h-1zM5%203h1v1h-1zM6%203h1v1h-1zM7%203h1v1h-1zM9%203h1v1h-1zM0%204h1v1h-1zM9%204h1v1h-1zM0%205h1v1h-1zM2%205h1v1h-1zM3%205h1v1h-1zM4%205h1v1h-1zM5%205h1v1h-1zM6%205h1v1h-1zM7%205h1v1h-1zM9%205h1v1h-1zM0%206h1v1h-1zM2%206h1v1h-1zM7%206h1v1h-1zM9%206h1v1h-1zM0%207h1v1h-1zM2%207h1v1h-1zM7%207h1v1h-1zM9%207h1v1h-1zM0%208h1v1h-1zM1%208h1v1h-1zM2%208h1v1h-1zM3%208h1v1h-1zM4%208h1v1h-1zM5%208h1v1h-1zM6%208h1v1h-1zM7%208h1v1h-1zM8%208h1v1h-1zM9%208h1v1h-1z%27/%3E%3C/svg%3E");height:1.3em;width:1.4em}
-.mono :is(.file .del,#rm)::before{content:"";display:inline-block;width:1em;height:1em;margin-right:4px;vertical-align:-.15em;background:currentColor;mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%207%207%27%20shape-rendering%3D%27crispEdges%27%3E%3Cpath%20d%3D%27M2%200h1v1h-1zM3%200h1v1h-1zM4%200h1v1h-1zM0%201h1v1h-1zM1%201h1v1h-1zM2%201h1v1h-1zM3%201h1v1h-1zM4%201h1v1h-1zM5%201h1v1h-1zM6%201h1v1h-1zM1%202h1v1h-1zM5%202h1v1h-1zM1%203h1v1h-1zM3%203h1v1h-1zM5%203h1v1h-1zM1%204h1v1h-1zM3%204h1v1h-1zM5%204h1v1h-1zM1%205h1v1h-1zM3%205h1v1h-1zM5%205h1v1h-1zM1%206h1v1h-1zM2%206h1v1h-1zM3%206h1v1h-1zM4%206h1v1h-1zM5%206h1v1h-1z%27/%3E%3C/svg%3E") center/contain no-repeat}
-.mono .file img{filter:grayscale(1) contrast(1.2)}
 </style></head><body>
 <header class="top"><div class="logo"><i class="px px-cloud"></i>FileCloud<i class="px px-heart"></i></div>
 <form id="find"><input id="q" placeholder="Tìm thư mục theo mã nhân viên" aria-label="Mã nhân viên"><button>Tìm</button></form><div class="hearts" aria-hidden="true"><i class="px px-heart" style="--x:6%;--y:30px;--s:18px;--d:-0s"></i><i class="px px-heart" style="--x:28%;--y:10px;--s:26px;--d:-0.8s"></i><i class="px px-heart" style="--x:50%;--y:36px;--s:22px;--d:-1.6s"></i><i class="px px-heart" style="--x:68%;--y:12px;--s:18px;--d:-0.4s"></i><i class="px px-heart" style="--x:84%;--y:26px;--s:36px;--d:-1.2s"></i></div></header>
